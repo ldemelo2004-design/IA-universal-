@@ -111,7 +111,7 @@ class UniversalModel(app:Application):AndroidViewModel(app){
       conversation=engine!!.createConversation(ConversationConfig(systemInstruction=Contents.of("Você é IA Universal, assistente útil. Responda no idioma do usuário; seja preciso e não invente informações."),initialMessages=history))
      }
      withContext(Dispatchers.Main){status="Gerando resposta local…"}
-     conversation!!.sendMessageAsync(text).collect{chunk->
+     conversation!!.sendMessageStream(text).collect{chunk->
       withContext(Dispatchers.Main){turns=turns.dropLast(1)+Turn(false,turns.last().text+chunk.toString())}
      }
     }

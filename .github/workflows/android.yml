@@ -26,9 +26,10 @@ jobs:
       - name: Bundle real model
         run: |
           mkdir -p app/src/main/assets
-          curl --fail --location --retry 3 'https://huggingface.co/litert-community/Qwen2.5-1.5B-Instruct/resolve/main/Qwen2.5-1.5B-Instruct_multi-prefill-seq_q8_ekv4096.litertlm' -o app/src/main/assets/qwen.litertlm
+          curl --fail --location --retry 3 'https://huggingface.co/litert-community/Qwen2.5-1.5B-Instruct/resolve/5e6e7a5/Qwen2.5-1.5B-Instruct_multi-prefill-seq_q8_ekv4096.litertlm' -o app/src/main/assets/qwen.litertlm
           test "$(stat -c%s app/src/main/assets/qwen.litertlm)" -gt 1000000000
-          sha256sum app/src/main/assets/qwen.litertlm | cut -d' ' -f1 > app/src/main/assets/qwen.sha256
+          printf '%s  %s\n' 'c4a9b7289365ab80fe599b844b77ad253eb3c53fb0e5d963d699146a6f01255e' app/src/main/assets/qwen.litertlm | sha256sum -c -
+          printf '%s\n' 'c4a9b7289365ab80fe599b844b77ad253eb3c53fb0e5d963d699146a6f01255e' > app/src/main/assets/qwen.sha256
       - name: Build
         run: gradle :app:assembleDebug --no-daemon
       - name: Verify embedded weights
