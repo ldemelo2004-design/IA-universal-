@@ -46,13 +46,13 @@ data class Turn(val user:Boolean,val text:String)
 data class Studio(val name:String,val subtitle:String,val icon:ImageVector,val available:Boolean=false)
 private val studios=listOf(
  Studio("Imagem para 3D","Reconstrução neural • GLB",Icons.Default.ViewInAr,true),
- Studio("Imagens","Texto para imagem e edição",Icons.Default.Image),
+ Studio("Imagens","Análise neural e edição local",Icons.Default.Image,true),
  Studio("Animação","Rigging e movimento",Icons.Default.Animation),
  Studio("Música","Composição e produção",Icons.Default.MusicNote),
  Studio("Voz","Transcrição e síntese",Icons.Default.Mic),
  Studio("Vídeo","Geração e edição",Icons.Default.Movie),
  Studio("Código","Assistência por Qwen local",Icons.Default.Code,true),
- Studio("Documentos","Produção e análise",Icons.Default.Description)
+ Studio("Documentos","OCR, texto e PDF",Icons.Default.Description,true)
 )
 class UniversalModel(app:Application):AndroidViewModel(app){
  private val ctx=app.applicationContext
@@ -72,7 +72,7 @@ class UniversalModel(app:Application):AndroidViewModel(app){
   val a=JSONArray(prefs.getString("history","[]")); (0 until a.length()).map{ val o=a.getJSONObject(it);Turn(o.getBoolean("user"),o.getString("text")) }
  }.getOrDefault(emptyList())
  private fun save(){prefs.edit().putString("history",JSONArray().apply{turns.forEach{put(JSONObject().put("user",it.user).put("text",it.text))}}.toString()).apply()}
- private fun dir()=File(ctx.filesDir,"exports").apply{mkdirs()}
+ internal fun dir() =File(ctx.filesDir,"exports").apply{mkdirs()}
  private fun listFiles()=dir().listFiles()?.filter{it.isFile && !it.name.endsWith(".part")}?.sortedByDescending{it.lastModified()}?:emptyList()
  fun saveEndpoint(){prefs.edit().putString("endpoint",endpoint.trim()).apply();status="Endereço salvo. A chave permanece apenas na memória."}
  private fun modelFile():File{
@@ -155,6 +155,7 @@ class UniversalModel(app:Application):AndroidViewModel(app){
   }
  }
  fun export(source:File,uri:Uri){viewModelScope.launch{try{withContext(Dispatchers.IO){ctx.contentResolver.openOutputStream(uri)?.use{out->source.inputStream().use{it.copyTo(out)}}?:error("Destino indisponível")};status="Arquivo exportado"}catch(e:Exception){status="Falha ao exportar: "+e.message}}}
+ fun refreshLibrary(){files=listFiles()}
  fun saveConversation(){try{File(dir(),"conversa-"+System.currentTimeMillis()+".txt").writeText(turns.joinToString("\n\n"){(if(it.user)"Você: " else "IA: ")+it.text});files=listFiles();status="Conversa salva na biblioteca"}catch(e:Exception){status="Falha ao salvar: "+e.message}}
  override fun onCleared(){call?.cancel();job?.cancel();super.onCleared()}
 }
@@ -198,7 +199,7 @@ class MainActivity:ComponentActivity(){
    OutlinedButton(onClick={picker.launch("image/*")},enabled=!vm.busy,modifier=Modifier.fillMaxWidth()){Text(if(image==null)"Selecionar imagem" else "Trocar imagem")}
    Button(onClick={confirm=true},enabled=image!=null&&!vm.busy,modifier=Modifier.fillMaxWidth()){Text("Reconstruir e gerar GLB")}
    Text("O resultado será salvo na Biblioteca. Rigging, preview 3D e animação estão pendentes.",style=MaterialTheme.typography.bodySmall)
-  }else if(selected.name=="Código"){Text("Use o assistente local para gerar e revisar código.");Button(onClick={tab=0;draft="Ajude-me a programar: "}){Text("Abrir assistente")}}
+  }else if(selected.name=="Imagens" || selected.name=="Documentos"){LocalVisionStudio(selected.name=="Documentos",vm::dir,vm::refreshLibrary)}else if(selected.name=="Código"){Text("Use o assistente local para gerar e revisar código.");Button(onClick={tab=0;draft="Ajude-me a programar: "}){Text("Abrir assistente")}}
   else{Text("Motor ainda não integrado",style=MaterialTheme.typography.headlineSmall);Text("Não há geração disponível neste módulo. Nenhum resultado será simulado.")}
  }
  2->{Text("Projetos",style=MaterialTheme.typography.headlineMedium);Text("Organização por projeto e versões ainda pendentes. As criações atuais ficam na Biblioteca.");TextButton(onClick={tab=3}){Text("Abrir biblioteca")}}
