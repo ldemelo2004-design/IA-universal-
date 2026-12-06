@@ -22,7 +22,7 @@ jobs:
         with:
           gradle-version: '8.11.1'
       - name: Compile Kotlin before downloading weights
-        run: gradle :app:compileDebugKotlin --no-daemon
+        run: gradle :app:testDebugUnitTest :app:compileDebugKotlin --no-daemon
       - name: Bundle real model
         run: |
           mkdir -p app/src/main/assets
@@ -36,9 +36,15 @@ jobs:
         run: |
           APK=app/build/outputs/apk/debug/app-debug.apk
           python -c "import zipfile,sys,hashlib; z=zipfile.ZipFile(sys.argv[1]); h=hashlib.sha256(); f=z.open('assets/qwen.litertlm'); [h.update(b) for b in iter(lambda:f.read(1024*1024),b'')]; assert h.hexdigest()==z.read('assets/qwen.sha256').decode().strip(); print('Model verified',z.getinfo('assets/qwen.litertlm').file_size)" "$APK"
+      - name: Verify offline manifest and APK signature
+        run: |
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          BT=$(find "$ANDROID_HOME/build-tools" -maxdepth 1 -mindepth 1 -type d | sort -V | tail -1)
+          "$BT/apksigner" verify "$APK"
+          if "$BT/aapt" dump permissions "$APK" | grep -q android.permission.INTERNET; then echo "Unexpected network permission"; exit 1; fi
       - uses: actions/upload-artifact@v4
         with:
           name: IA-Universal-arm64
           path: app/build/outputs/apk/debug/app-debug.apk
           compression-level: 0
-          retention-days: 1
+          retention-days: 7

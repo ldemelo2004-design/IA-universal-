@@ -1,10 +1,6 @@
 # IA Universal
-Android nativo em Kotlin/Compose. Escopo: [MASTER_PROMPT.md](MASTER_PROMPT.md).
-## Instalação
-Abra Actions > Android APK > execução da main. O workflow baixa os pesos durante o build e tenta anexar o APK arm64 assinado de debug. Nenhum download de modelo no celular. O APK ainda depende da aprovação do build e de testes físicos; não há release publicado.
-## Motores
-Chat: Qwen2.5-1.5B-Instruct quantizado, LiteRT-LM, CPU. Aproximadamente 1,6 GB de pesos; primeira abertura copia do APK para armazenamento privado local, exige espaço adicional. Modelo pequeno, não equivalente aos maiores modelos de nuvem.
-3D: adaptador HTTPS para motor TripoSR no computador do usuário, com imagem real e retorno GLB. Não é offline no celular. A reconstrução estima lados invisíveis; rigging e animações não estão implementados. Consulte engine/README.md.
-Outros motores: pendentes até execução real. Sem serviço externo automático, sem chave embutida, sem assinatura.
-## Estado
-Código inicial não validado em aparelho físico. CI compila e verifica conteúdo do APK; execução de inferência e geração neural precisam de testes reais.
+Native Android, offline-only. [MASTER_PROMPT.md](MASTER_PROMPT.md) and [PROJECT_OMEGA.md](PROJECT_OMEGA.md). See [STATUS.md](STATUS.md) for actual capabilities.
+## APK
+GitHub Actions > Android APK > completed run > artifact IA-Universal-arm64. Extract the ZIP to install the APK. Weights already bundled, not downloaded on first use. The first chat prepares a private model file; additional storage required. Previous successful artifact: https://github.com/ldemelo2004-design/IA-universal-/actions/runs/47696562541
+## Modules
+Qwen 2.5 1.5B local via LiteRT-LM, OCR and image labels, local image edit and text/PDF exports, GLB import/inspection and global motion clips. No network permission. No external server. Neural image-to-3D, skeletal animation and other advanced generative motors are not available yet. CI compilation and unit tests are not proof of real-device inference.
