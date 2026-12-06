@@ -1,0 +1,8 @@
+*.apk
+.gradle/
+**/build/
+local.properties
+app/src/main/assets/*.litertlm
+app/src/main/assets/*.sha256
+__pycache__/
+.venv/

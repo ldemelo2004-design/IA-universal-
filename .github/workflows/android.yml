@@ -1,0 +1,43 @@
+name: Android APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: android-apk
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - name: Compile Kotlin before downloading weights
+        run: gradle :app:compileDebugKotlin --no-daemon
+      - name: Bundle real model
+        run: |
+          mkdir -p app/src/main/assets
+          curl --fail --location --retry 3 'https://huggingface.co/litert-community/Qwen2.5-1.5B-Instruct/resolve/main/Qwen2.5-1.5B-Instruct_multi-prefill-seq_q8_ekv4096.litertlm' -o app/src/main/assets/qwen.litertlm
+          test "$(stat -c%s app/src/main/assets/qwen.litertlm)" -gt 1000000000
+          sha256sum app/src/main/assets/qwen.litertlm | cut -d' ' -f1 > app/src/main/assets/qwen.sha256
+      - name: Build
+        run: gradle :app:assembleDebug --no-daemon
+      - name: Verify embedded weights
+        run: |
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          python -c "import zipfile,sys,hashlib; z=zipfile.ZipFile(sys.argv[1]); h=hashlib.sha256(); f=z.open('assets/qwen.litertlm'); [h.update(b) for b in iter(lambda:f.read(1024*1024),b'')]; assert h.hexdigest()==z.read('assets/qwen.sha256').decode().strip(); print('Model verified',z.getinfo('assets/qwen.litertlm').file_size)" "$APK"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: IA-Universal-arm64
+          path: app/build/outputs/apk/debug/app-debug.apk
+          compression-level: 0
+          retention-days: 1
