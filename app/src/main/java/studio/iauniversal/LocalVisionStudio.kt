@@ -106,7 +106,7 @@ fun LocalVisionStudio(documents:Boolean, directory:()->File, refresh:()->Unit){
 }
 private fun writeTextPdf(file:File,text:String){
  val paint=android.text.TextPaint(Paint.ANTI_ALIAS_FLAG).apply{color=android.graphics.Color.BLACK;textSize=12f}
- val layout=android.text.StaticLayout.Builder.obtain(text,0,text.length,515,paint).setLineSpacing(2f,1f).build()
+ val layout=android.text.StaticLayout.Builder.obtain(text,0,text.length,paint,515).setLineSpacing(2f,1f).build()
  val doc=PdfDocument()
  try{
   var line=0;var number=1
